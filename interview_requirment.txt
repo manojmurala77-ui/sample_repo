@@ -1,0 +1,13 @@
+This project deploys kube-prometheus-stack and provides a Grafana dashboard to monitor the Four Golden Signals (Latency, Traffic, Errors, Saturation) for a frontend service.
+
+Tech Stack :
+- Kubernetes
+- Prometheus
+- Grafana
+- Alertmanager
+
+Golden Signals :
+- Latency: p95 / p99
+- Traffic: Requests per second
+- Errors: 5xx error ratio
+- Saturation: CPU & Memory vs limits

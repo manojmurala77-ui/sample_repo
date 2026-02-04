@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: frontend-golden-signals
+  namespace: monitoring
+spec:
+  groups:
+  - name: frontend-latency
+    rules:
+    - alert: FrontendHighLatencyP99
+      expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service="frontend"}[5m]))) > 3
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "High latency detected on frontend"
+        description: "p99 latency is above 3s for 2 minutes"
+
+  - name: frontend-errors
+    rules:
+    - alert: FrontendHighErrorRate
+      expr: sum(rate(http_requests_total{service="frontend",status=~"5.."}[5m])) / sum(rate(http_requests_total{service="frontend"}[5m])) > 0.05
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "High 5xx error rate on frontend"
+
+  - name: frontend-saturation
+    rules:
+    - alert: FrontendHighCpuSaturation
+      expr: sum(rate(container_cpu_usage_seconds_total{pod=~"frontend.*"}[5m])) / sum(kube_pod_container_resource_limits_cpu_cores{pod=~"frontend.*"}) > 0.9
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Frontend CPU saturation > 90%"
+
